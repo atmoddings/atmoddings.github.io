@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="ATModdings — Non-commercial open-source modular systems engineering, deterministic manifest resolution, and binary archive build tooling.">
+  <title>ATModdings — Modular Systems &amp; Build Tooling</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #13161c;
+      --surface-elevated: #181c24;
+      --border: #232832;
+      --border-strong: #323947;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.12);
+      --ok: #34d399;
+      --err: #f87171;
+      --warn: #fbbf24;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover, a:focus-visible {
+      text-decoration: underline;
+      outline: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header.site-header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 60px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    nav.site-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.875rem;
+    }
+
+    nav.site-nav a {
+      color: var(--text-muted);
+    }
+
+    nav.site-nav a:hover, nav.site-nav a:focus-visible {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    main {
+      flex: 1;
+      padding: 48px 0 64px;
+    }
+
+    .hero {
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin: 0 0 12px;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .hero-lead {
+      margin: 0 0 24px;
+      max-width: 70ch;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .meta-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      color: var(--text-muted);
+    }
+
+    .meta-chip strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    section.block {
+      padding: 40px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section.block:last-of-type {
+      border-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .lang-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .card-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      flex: 1;
+    }
+
+    .spec-list {
+      margin: 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--border);
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .spec-list span {
+      color: var(--text);
+    }
+
+    .validator-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+
+    @media (max-width: 820px) {
+      .validator-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .validator-pane {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .validator-pane + .validator-pane {
+      border-left: 1px solid var(--border);
+      background: var(--surface-elevated);
+    }
+
+    @media (max-width: 820px) {
+      .validator-pane + .validator-pane {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    .pane-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    textarea.code-input {
+      width: 100%;
+      min-height: 290px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    textarea.code-input:focus {
+      outline: 1px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button.btn {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 8px 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button.btn:hover, button.btn:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      color: #06131a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    button.btn-primary:hover, button.btn-primary:focus-visible {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+
+    .status-banner {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .status-ok {
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--ok);
+    }
+
+    .status-err {
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--err);
+    }
+
+    pre.output-log {
+      margin: 0;
+      flex: 1;
+      min-height: 220px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--text);
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .note-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px;
+    }
+
+    .note-box h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-family: var(--font-mono);
+      color: var(--text);
+    }
+
+    .note-box p {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .note-box pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      overflow-x: auto;
+      color: var(--text);
+    }
+
+    footer.site-footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>ATMODDINGS</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#projects">Projects</a>
+        <a href="#validator">DAG Validator</a>
+        <a href="#architecture">Architecture</a>
+        <a id="nav-github" href="https://github.com/atmoddings" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <p class="eyebrow">OPEN-SOURCE SYSTEMS &amp; BUILD TOOLING</p>
+      <h1>ATModdings — Modular Systems &amp; Build Tooling</h1>
+      <p class="hero-lead">
+        Non-commercial developer workspace focused on deterministic plugin manifest resolution,
+        content-addressed binary archive framing, and incremental workspace build pipelines.
+      </p>
+      <div class="hero-meta">
+        <div class="meta-chip">License: <strong>MIT</strong></div>
+        <div class="meta-chip">Stack: <strong>Rust / C++20 / TypeScript</strong></div>
+        <div class="meta-chip">Complexity Target: <strong>O(V + E) Topological DAG</strong></div>
+      </div>
+    </section>
+
+    <section id="projects" class="block">
+      <div class="section-head">
+        <h2>Core Tooling</h2>
+        <span class="section-sub">3 active modules</span>
+      </div>
+      <div class="projects-grid">
+        <article class="card">
+          <div class="card-top">
+            <h3 class="card-title">atm-manifest</h3>
+            <span class="lang-tag">Rust</span>
+          </div>
+          <p class="card-desc">
+            Zero-copy JSON/TOML plugin manifest parser and deterministic topological dependency DAG resolver.
+            Validates semantic version constraints and rejects cyclic module graphs before load.
+          </p>
+          <ul class="spec-list">
+            <li>Algorithm: <span>Kahn's O(V + E) + cycle trace</span></li>
+            <li>Schema: <span>Strict key allowlist, fail-closed</span></li>
+            <li>Output: <span>Canonical sorted load order</span></li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <h3 class="card-title">atm-pack</h3>
+            <span class="lang-tag">C++20</span>
+          </div>
+          <p class="card-desc">
+            Content-addressed asset archive packer with 64-byte aligned headers, per-chunk CRC32C framing,
+            and deterministic binary delta patch generation for reproducible builds.
+          </p>
+          <ul class="spec-list">
+            <li>Checksum: <span>Hardware-accelerated CRC32C</span></li>
+            <li>Layout: <span>Little-endian fixed frame + TOC</span></li>
+            <li>Determinism: <span>Zero timestamp / UID leakage</span></li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <h3 class="card-title">atm-watch</h3>
+            <span class="lang-tag">TypeScript</span>
+          </div>
+          <p class="card-desc">
+            Incremental workspace build runner and BLAKE3 file-hash pipeline. Schedules parallel compile
+            steps across isolated module roots with bounded worker queues.
+          </p>
+          <ul class="spec-list">
+            <li>Cache: <span>Content-hash keyed step ledger</span></li>
+            <li>Scheduling: <span>Bounded worker pool + backpressure</span></li>
+            <li>Runtime: <span>Node.js 22+ / POSIX &amp; Win32</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="validator" class="block">
+      <div class="section-head">
+        <h2>Interactive Tool: Manifest &amp; DAG Cycle Validator</h2>
+        <span class="section-sub">Client-side Kahn's topological sort</span>
+      </div>
+
+      <div class="validator-shell">
+        <div class="validator-pane">
+          <div class="pane-label">
+            <label for="manifest-input">modules.json (array of { name, version, depends })</label>
+            <span>UTF-8 JSON</span>
+          </div>
+          <textarea id="manifest-input" class="code-input" spellcheck="false">[
+  { "name": "atm-core", "version": "1.4.0", "depends": [] },
+  { "name": "atm-crc", "version": "1.1.2", "depends": ["atm-core"] },
+  { "name": "atm-manifest", "version": "2.0.1", "depends": ["atm-core"] },
+  { "name": "atm-pack", "version": "0.9.4", "depends": ["atm-core", "atm-crc", "atm-manifest"] },
+  { "name": "atm-watch", "version": "1.0.0", "depends": ["atm-manifest", "atm-pack"] }
+]</textarea>
+          <div class="btn-row">
+            <button id="btn-validate" type="button" class="btn btn-primary">Validate &amp; Resolve DAG</button>
+            <button id="btn-sample-valid" type="button" class="btn">Load Valid Graph</button>
+            <button id="btn-sample-cycle" type="button" class="btn">Load Cycle Case</button>
+          </div>
+        </div>
+
+        <div class="validator-pane">
+          <div class="pane-label">
+            <span>Resolution Output</span>
+            <span id="metrics-label">ready</span>
+          </div>
+          <div id="status-banner" class="status-banner status-ok" role="status" aria-live="polite">
+            Waiting for run — press "Validate &amp; Resolve DAG".
+          </div>
+          <pre id="output-log" class="output-log"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="block">
+      <div class="section-head">
+        <h2>Technical Architecture Notes</h2>
+        <span class="section-sub">Wire &amp; ABI invariants</span>
+      </div>
+      <div class="notes-grid">
+        <article class="note-box">
+          <h3>ABI Version Pinning</h3>
+          <p>
+            Every compiled module exports a fixed-layout descriptor struct verified prior to symbol resolution.
+            Mismatched layout sizes or ABI magic tags fail closed before dynamic dispatch.
+          </p>
+          <pre>struct atm_abi_header {
+  uint32_t magic;       // 0x4D544131 ('1ATM')
+  uint16_t abi_major;   // breaking layout changes
+  uint16_t abi_minor;   // additive table slots
+  uint32_t struct_size; // sizeof(atm_abi_header)
+};</pre>
+        </article>
+
+        <article class="note-box">
+          <h3>Deterministic Archive Framing</h3>
+          <p>
+            Bundle tables sort entries lexicographically by normalized UTF-8 POSIX path and strip filesystem
+            mtimes, guaranteeing identical SHA-256 digests across build hosts.
+          </p>
+          <pre>[Header: 64B] -&gt; [Sorted TOC Entries] -&gt; [64B-Aligned Blobs]
+TOC Entry = { path_hash: u64, offset: u64, size: u64, crc32c: u32 }
+Invariant: offset % 64 == 0 &amp;&amp; crc32c(blob) == entry.crc32c</pre>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>ATModdings &mdash; Non-commercial Open-Source Tooling (MIT License)</span>
+      <a id="footer-github" href="https://github.com/atmoddings" target="_blank" rel="noopener noreferrer">github.com/atmoddings</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var DEFAULT_TOKEN = "atmoddings";
+      var rawUser = DEFAULT_TOKEN;
+      if (rawUser.indexOf("__GITHUB_") === 0) {
+        var host = window.location.hostname || "";
+        if (host.endsWith(".github.io")) {
+          rawUser = host.slice(0, -".github.io".length);
+        } else {
+          rawUser = "atmoddings";
+        }
+      }
+
+      var profileUrl = "https://github.com/" + encodeURIComponent(rawUser);
+      var navLink = document.getElementById("nav-github");
+      var footerLink = document.getElementById("footer-github");
+      if (navLink) navLink.href = profileUrl;
+      if (footerLink) {
+        footerLink.href = profileUrl;
+        footerLink.textContent = "github.com/" + rawUser;
+      }
+
+      var VALID_SAMPLE = [
+        { name: "atm-core", version: "1.4.0", depends: [] },
+        { name: "atm-crc", version: "1.1.2", depends: ["atm-core"] },
+        { name: "atm-manifest", version: "2.0.1", depends: ["atm-core"] },
+        { name: "atm-pack", version: "0.9.4", depends: ["atm-core", "atm-crc", "atm-manifest"] },
+        { name: "atm-watch", version: "1.0.0", depends: ["atm-manifest", "atm-pack"] }
+      ];
+
+      var CYCLE_SAMPLE = [
+        { name: "atm-core", version: "1.4.0", depends: [] },
+        { name: "atm-vfs", version: "0.4.0", depends: ["atm-core", "atm-loader"] },
+        { name: "atm-loader", version: "0.5.1", depends: ["atm-manifest"] },
+        { name: "atm-manifest", version: "2.0.1", depends: ["atm-vfs"] }
+      ];
+
+      var inputEl = document.getElementById("manifest-input");
+      var bannerEl = document.getElementById("status-banner");
+      var outputEl = document.getElementById("output-log");
+      var metricsEl = document.getElementById("metrics-label");
+
+      var SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+      var NAME_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+
+      function setStatus(ok, bannerText, logLines, metricText) {
+        bannerEl.className = "status-banner " + (ok ? "status-ok" : "status-err");
+        bannerEl.textContent = bannerText;
+        outputEl.textContent = logLines.join("\n");
+        metricsEl.textContent = metricText;
+      }
+
+      function findCycle(nodesMap, unresolved) {
+        var state = new Map();
+        var parent = new Map();
+
+        for (var i = 0; i < unresolved.length; i++) {
+          var start = unresolved[i];
+          if (state.get(start) === 2) continue;
+
+          var stack = [[start, 0]];
+          state.set(start, 1);
+
+          while (stack.length > 0) {
+            var top = stack[stack.length - 1];
+            var u = top[0];
+            var deps = nodesMap.get(u).depends;
+
+            if (top[1] < deps.length) {
+              var v = deps[top[1]];
+              top[1] += 1;
+              if (!nodesMap.has(v)) continue;
+              if (state.get(v) === 1) {
+                var cycle = [v];
+                var cur = u;
+                while (cur && cur !== v) {
+                  cycle.push(cur);
+                  cur = parent.get(cur);
+                }
+                cycle.push(v);
+                return cycle.reverse();
+              }
+              if (!state.get(v)) {
+                parent.set(v, u);
+                state.set(v, 1);
+                stack.push([v, 0]);
+              }
+            } else {
+              state.set(u, 2);
+              stack.pop();
+            }
+          }
+        }
+        return null;
+      }
+
+      function runValidation() {
+        var t0 = performance.now();
+        var parsed;
+        try {
+          parsed = JSON.parse(inputEl.value);
+        } catch (err) {
+          setStatus(false, "FAIL: Invalid JSON syntax", [String(err.message)], "parse error");
+          return;
+        }
+
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          setStatus(false, "FAIL: Root must be a non-empty array", ["Expected: [ { name, version, depends } ]"], "schema error");
+          return;
+        }
+
+        var nodes = new Map();
+        var errors = [];
+
+        for (var i = 0; i < parsed.length; i++) {
+          var item = parsed[i];
+          if (!item || typeof item !== "object" || Array.isArray(item)) {
+            errors.push("index " + i + ": entry must be an object");
+            continue;
+          }
+          if (typeof item.name !== "string" || !NAME_RE.test(item.name)) {
+            errors.push("index " + i + ": invalid module name");
+            continue;
+          }
+          if (nodes.has(item.name)) {
+            errors.push("duplicate module name: " + item.name);
+            continue;
+          }
+          if (typeof item.version !== "string" || !SEMVER_RE.test(item.version)) {
+            errors.push(item.name + ": version must follow semver (x.y.z)");
+          }
+          if (!Array.isArray(item.depends) || item.depends.some(function (d) { return typeof d !== "string"; })) {
+            errors.push(item.name + ": depends must be an array of strings");
+            continue;
+          }
+          nodes.set(item.name, {
+            name: item.name,
+            version: item.version,
+            depends: item.depends
+          });
+        }
+
+        var edgeCount = 0;
+        nodes.forEach(function (mod) {
+          for (var j = 0; j < mod.depends.length; j++) {
+            var dep = mod.depends[j];
+            edgeCount += 1;
+            if (dep === mod.name) {
+              errors.push(mod.name + ": self-dependency is prohibited");
+            } else if (!nodes.has(dep)) {
+              errors.push(mod.name + ": missing dependency '" + dep + "'");
+            }
+          }
+        });
+
+        if (errors.length > 0) {
+          setStatus(false, "FAIL: " + errors.length + " schema/reference error(s)", errors, nodes.size + " nodes");
+          return;
+        }
+
+        var inDegree = new Map();
+        var dependents = new Map();
+        nodes.forEach(function (_, key) {
+          inDegree.set(key, 0);
+          dependents.set(key, []);
+        });
+
+        nodes.forEach(function (mod) {
+          var seen = new Set();
+          for (var j = 0; j < mod.depends.length; j++) {
+            var dep = mod.depends[j];
+            if (seen.has(dep)) continue;
+            seen.add(dep);
+            dependents.get(dep).push(mod.name);
+            inDegree.set(mod.name, inDegree.get(mod.name) + 1);
+          }
+        });
+
+        var queue = [];
+        inDegree.forEach(function (deg, key) {
+          if (deg === 0) queue.push(key);
+        });
+        queue.sort();
+
+        var order = [];
+        while (queue.length > 0) {
+          var current = queue.shift();
+          order.push(current);
+          var nextList = dependents.get(current);
+          for (var k = 0; k < nextList.length; k++) {
+            var nxt = nextList[k];
+            var nextDeg = inDegree.get(nxt) - 1;
+            inDegree.set(nxt, nextDeg);
+            if (nextDeg === 0) {
+              queue.push(nxt);
+              queue.sort();
+            }
+          }
+        }
+
+        var elapsed = (performance.now() - t0).toFixed(2) + " ms";
+
+        if (order.length !== nodes.size) {
+          var unresolved = [];
+          nodes.forEach(function (_, key) {
+            if (inDegree.get(key) > 0) unresolved.push(key);
+          });
+          var cycle = findCycle(nodes, unresolved);
+          var cycleLine = cycle ? "Cycle detected: " + cycle.join(" -> ") : "Cycle detected in: " + unresolved.join(", ");
+          setStatus(
+            false,
+            "FAIL: Cyclic dependency graph",
+            [cycleLine, "Blocked modules: " + unresolved.join(", ")],
+            nodes.size + " nodes / " + edgeCount + " edges / " + elapsed
+          );
+          return;
+        }
+
+        var lines = ["Topological Load Order (" + order.length + " modules):"];
+        for (var idx = 0; idx < order.length; idx++) {
+          var modInfo = nodes.get(order[idx]);
+          var depText = modInfo.depends.length ? modInfo.depends.join(", ") : "none";
+          lines.push((idx + 1) + ". " + modInfo.name + "@" + modInfo.version + "  [deps: " + depText + "]");
+        }
+
+        setStatus(
+          true,
+          "PASS: Acyclic DAG resolved (" + order.length + " modules)",
+          lines,
+          nodes.size + " nodes / " + edgeCount + " edges / " + elapsed
+        );
+      }
+
+      document.getElementById("btn-validate").addEventListener("click", runValidation);
+      document.getElementById("btn-sample-valid").addEventListener("click", function () {
+        inputEl.value = JSON.stringify(VALID_SAMPLE, null, 2);
+        runValidation();
+      });
+      document.getElementById("btn-sample-cycle").addEventListener("click", function () {
+        inputEl.value = JSON.stringify(CYCLE_SAMPLE, null, 2);
+        runValidation();
+      });
+
+      runValidation();
+    })();
+  </script>
+</body>
+  </html>
